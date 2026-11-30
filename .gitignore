@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+# reports and scan output are a map of weak spots: never commit them
+zap/
+request.txt
+security-report*

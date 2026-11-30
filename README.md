@@ -1,0 +1,107 @@
+# Ingenify Security Audit
+
+**Seven security checks for apps built with AI. Give it to your AI coding agent and find out what is really protected, with proof.**
+
+AI is brilliant at the part you can see. Security lives in the part you can't.
+
+It is free. Security first, privacy first.
+
+## The seven checks
+
+| # | The question |
+|---|---|
+| 1 | Are any secret keys on show? |
+| 2 | Can one customer see another customer's stuff? |
+| 3 | Is the data itself locked? |
+| 4 | Can someone trick your app's AI? |
+| 5 | Can someone break in from outside? |
+| 6 | Would you know if it broke? |
+| 7 | Can you get your data back? |
+
+Plus extra tests: cross-site scripting, file uploads, server-side request forgery, requests from other websites, error pages, rate limits, payment tampering, security headers, your admin accounts and your server. SQL injection testing is part of check 5.
+
+You get a score out of 7 (out of 6 if your app has no AI in it), proof for every pass, and a fix list with the most urgent first.
+
+## Where this came from
+
+I ran the seven checks on my own CRM, an app I built with Claude. It looked finished. My first score was **5 out of 7**. One of the two problems: if my server had died, nobody would have told me. I [showed the whole thing on video](https://youtu.be/WjxlJll_Tmo).
+
+This repo turns those checks into instructions your AI can follow, with extra tests and two small tools added since the video. My score came from the original checks, so your own run is what counts for your app.
+
+## How to use it
+
+You need an AI coding agent that can read your files and run commands, such as Claude Code or Codex.
+
+**Before you start:** read the files. You are about to let an AI follow someone else's instructions on your project, and that includes mine. They are plain text and two short scripts.
+
+### Claude Code
+
+```bash
+git clone https://github.com/pkpahuja/ingenify-security-audit.git
+mkdir -p ~/.claude/skills
+cp -R ingenify-security-audit/skills/ingenify-security-audit ~/.claude/skills/
+```
+
+Open Claude Code in your app's folder and type:
+
+```
+/ingenify-security-audit Check my app. Start by looking and change nothing.
+```
+
+### Any other agent
+
+Clone the repo somewhere **outside** your app's folder, open your agent in your app, and say:
+
+```
+Read <path to the clone>/skills/ingenify-security-audit/SKILL.md and follow it
+to check my app. Start by looking and change nothing.
+```
+
+## Stay safe
+
+- **Only check apps you own or have written permission to test.** Testing anyone else's can break the law.
+- **Attack tests run on a test copy with made-up data.** Never your live app.
+- **These are instructions, not a lock.** An AI can make mistakes. Read each command before you approve it, and do not give your agent live passwords or keys.
+- **Privacy:** whatever your AI reads is sent to the company that runs it. Keep real customer data out of the session.
+- The two scripts print setting names and file locations, never key values, and make no network calls.
+
+## What it cannot do
+
+It does not replace a human tester, and a high score does not prove your app is safe. It covers common, known risks on the day you run it, and only the parts your agent really reached. If your app takes payments or holds health, money, identity or children's data, pay a qualified person to test it, and check the laws that apply to you.
+
+## The two small tools
+
+Both use only Python's standard library.
+
+```bash
+# Look for secret keys in what your browser receives. Never prints a key.
+python3 skills/ingenify-security-audit/scripts/find_secrets.py <your app>/dist
+
+# Find keys shared between two setups. Prints names only.
+python3 skills/ingenify-security-audit/scripts/compare_env.py .env.local .env.production
+```
+
+Run their tests with `python3 -m unittest discover -s tests`.
+
+## Other tools it uses
+
+[Gitleaks](https://github.com/gitleaks/gitleaks), [OWASP ZAP](https://www.zaproxy.org/), [sqlmap](https://sqlmap.org/), [Semgrep](https://semgrep.dev/) and your package manager's audit. They are separate projects with their own licences and terms. Your agent should ask before installing any of them.
+
+Want a second pass over your source code? [Cloudflare's security-audit-skill](https://github.com/cloudflare/security-audit-skill) is a separate free project, not part of this repo.
+
+## Credits
+
+A lot of what I check here I learned from [Matt Murphy (@mattmurphyai)](https://www.instagram.com/mattmurphyai/), who teaches how to get AI-built apps ready for real use. This repo is written in its own words, contains none of his course material, and he has not reviewed or endorsed it.
+
+## Tell me your score
+
+Run it, then tell me your score. Only the number: **never post your findings or report**, because they are a map of your app's weak spots.
+
+Found a mistake or a missing test? Open an issue. Please do not paste keys, personal data or details of a live app into it.
+
+## Who made this
+
+Pankaj Pahuja, building [Ingenify](https://ingenify.ai).
+YouTube: [@pankajpahujaofficial](https://www.youtube.com/@pankajpahujaofficial) | Instagram: [@pankajkpahuja](https://www.instagram.com/pankajkpahuja/)
+
+MIT licence. Provided as is, with no warranty.
