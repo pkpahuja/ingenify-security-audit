@@ -44,6 +44,8 @@ Say which kind each key is and why. Do not wave one through because the name sou
 
 Git keeps every saved version. Do this even if check 3 does not apply. Use a private folder **outside** the app for the reports (for example one made with `mktemp -d`; call it `<private folder>`), and run from the app folder:
 
+Keep `-I -B` on any inline Python run from the app's folder. Without `-I`, a file planted in the app (for example `json.py`) would run.
+
 ```bash
 gitleaks git . --redact --ignore-gitleaks-allow --no-banner --log-level error \
   --report-format json --report-path <private folder>/history.json     # saved history
@@ -54,7 +56,7 @@ gitleaks dir . --redact --ignore-gitleaks-allow --no-banner --log-level error \
 Print only the rule, file, line and saved version, once for each report:
 
 ```bash
-python3 -c "import json,sys;[print(x['RuleID'],x['File'],x['StartLine'],x.get('Commit','')[:7]) for x in json.load(open(sys.argv[1]))]" <private folder>/history.json
+python3 -I -B -c "import json,sys;[print(x['RuleID'],x['File'],x['StartLine'],x.get('Commit','')[:7]) for x in json.load(open(sys.argv[1]))]" <private folder>/history.json
 ```
 
 An exit code of 1 from Gitleaks means it found something. The second command also reads local files such as `.env`, so expect hits there and report them by file name only. Check for a `.gitleaksignore` or `.gitleaks.toml` in the project, which can hide results, and report it. Gitleaks does not check whether a key still works, and it can miss kinds it does not know. For each hit, say whether it is real or a false alarm and how you know, **without printing it**.

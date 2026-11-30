@@ -162,7 +162,8 @@ def show(path):
 
 
 def is_env_file(name):
-    return name == ".env" or name.startswith(".env.")
+    name = name.lower()
+    return name.startswith(".env.") or name.endswith(".env")
 
 
 def walk(paths):

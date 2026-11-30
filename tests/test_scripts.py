@@ -150,7 +150,7 @@ class FindSecrets(unittest.TestCase):
     def test_show_refuses_env_and_key_files(self):
         value = fake("", 24, "q7W2e9R4")
         with tempfile.TemporaryDirectory() as folder:
-            for name in (".env", ".env.production", "server.pem"):
+            for name in (".env", ".env.production", "prod.env", "server.pem"):
                 path = write(folder, name, "SECRET=" + value)
                 code, out = run(find_secrets, ["--show", path])
                 self.assertEqual(code, 2)
@@ -176,6 +176,15 @@ class CompareEnv(unittest.TestCase):
         code, out = self.compare(a, b)
         self.assertEqual(code, 1)
         self.assertNotIn("onepassword99", out)
+
+    def test_short_shared_password_is_never_a_pass(self):
+        for line in ("ADMIN_PASSWORD=4821\n", "DB_PASSWORD=test\n"):
+            code, out = self.compare(line, line)
+            self.assertEqual(code, 1, line)
+
+    def test_shared_on_off_switch_is_not_a_secret(self):
+        code, _ = self.compare("REQUIRE_TOKEN=true\n", "REQUIRE_TOKEN=true\n")
+        self.assertEqual(code, 0)
 
     def test_unclear_shared_value_is_not_a_pass(self):
         code, _ = self.compare("MAILER=abcdefghijkl\n", "MAILER=abcdefghijkl\n")

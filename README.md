@@ -63,7 +63,7 @@ to check my app. Start by looking and change nothing.
 - **Attack tests run on a test copy with made-up data.** Never your live app.
 - **These are instructions, not a lock.** An AI can make mistakes. Read each command before you approve it, and do not give your agent live passwords or keys.
 - **Privacy:** whatever your AI reads is sent to the company that runs it. Keep real customer data out of the session.
-- The skill tells your AI to **scan for keys before it reads your code**, and to open flagged files through a view that hides them. Scanners know common key shapes, so an unusual one can still get through.
+- The skill tells your AI to **scan for keys before it reads your code**, and to read your app's files through a view that hides them. The scanners and the view know common key shapes. **A plain password written in your code or notes can still get through to your AI**, so move those out first.
 - The scan and compare results show setting names and file locations, never key values. The `--show` view hides every key shape it knows, but it can miss an unusual or plain-looking password. Neither script makes network calls.
 
 ## What it cannot do

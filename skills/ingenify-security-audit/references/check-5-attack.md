@@ -63,9 +63,11 @@ sqlmap saves results in its own output folder, which can include data it pulled 
 
 Its normal output prints the matching lines of code, which can include a key. So use this form, which prints only the rule, file and line:
 
+Keep `-I -B` on any inline Python run from the app's folder. Without `-I`, a file planted in the app (for example `json.py`) would run.
+
 ```bash
 semgrep scan --config p/default --metrics=off --disable-version-check --json --quiet . \
-  | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d['paths']['scanned']),'files scanned,',len(d['errors']),'errors');[print(r['check_id'].split('.')[-1],r['path'],r['start']['line']) for r in d['results']]"
+  | python3 -I -B -c "import json,sys;d=json.load(sys.stdin);print(len(d['paths']['scanned']),'files scanned,',len(d['errors']),'errors');[print(r['check_id'].split('.')[-1],r['path'],r['start']['line']) for r in d['results']]"
 ```
 
 `semgrep --version` on its own can contact the network too, so add `--disable-version-check`.

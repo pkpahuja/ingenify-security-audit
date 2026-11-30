@@ -22,7 +22,8 @@ LOOKS_SECRET = re.compile(r"KEY|SECRET|TOKEN|PASS|PWD|DSN|WEBHOOK|CREDENTIAL|PRI
 NEVER_PUBLIC = re.compile(r"SECRET|SERVICE_ROLE|PRIVATE|PASSWORD|PASSWD", re.I)
 # An address with a username or password inside it, such as postgres://user:password@host
 URL_LOGIN = re.compile(r"://[^\s/@]*:([^\s/@]+)@")
-PLAIN_WORDS = {"true", "false", "on", "off", "yes", "no", "none", "null", "test", "development", "production"}
+# Under a secret-looking name, only an on/off switch is ignored. Short numbers and words can be real passwords.
+SWITCH_WORDS = {"true", "false", "on", "off", "yes", "no", "none", "null"}
 # Settings that are made to be public, so sharing them is normally fine.
 LOOKS_PUBLIC = re.compile(r"^(NEXT_PUBLIC_|VITE_|REACT_APP_|PUBLIC_|EXPO_PUBLIC_|NUXT_PUBLIC_)|PUBLISHABLE|ANON_KEY|PUBLIC_KEY", re.I)
 
@@ -88,8 +89,8 @@ def main(argv):
         never_public = NEVER_PUBLIC.search(a) or NEVER_PUBLIC.search(b)
         public = (LOOKS_PUBLIC.search(a) or LOOKS_PUBLIC.search(b)) and not never_public
         secret = LOOKS_SECRET.search(a) or LOOKS_SECRET.search(b)
-        plain = value.lower() in PLAIN_WORDS or (value.isdigit() and len(value) < 8)
-        if has_login or (secret and not public and not plain):
+        switch = value.lower() in SWITCH_WORDS
+        if has_login or (secret and not public and not switch):
             risky.append((a, b))
         elif len(value) >= 8:
             other.append((a, b))
