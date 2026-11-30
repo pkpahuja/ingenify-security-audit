@@ -21,6 +21,8 @@ List every kind of caller. At least:
 - a removed or suspended user
 - anything that is not a person: API keys, webhooks, scheduled jobs, the AI assistant
 
+**Starter accounts:** look for accounts made by setup or sample-data code, default or published passwords, and accounts that get created automatically when the database is empty. Could any exist on the live app?
+
 ## 4. Every way in
 
 Do not trust the screens to tell you. Search the code. A few places people miss:

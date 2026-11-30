@@ -6,7 +6,7 @@
 
 Anything sent to the browser can be read by anyone, however it is hidden or minified.
 
-1. Build the app the way it is built for production. A development build can differ. Building runs the project's code, so ask first.
+1. Build the app the way it is built for production. A development build can differ. Building runs the project's code, so ask first, and do not build in look-only mode.
 2. Run the scanner on the folder that is sent to browsers. It never prints values.
 
 ```bash
@@ -40,8 +40,38 @@ Say which kind each key is and why. Do not wave one through because the name sou
 
 ## C. Other places keys hide
 
-- **Git history.** Covered in check 3, because a database key is the worst one to find there.
-- **Committed files.** `git ls-files | grep -i -E '(^|/)\.env|\.pem$|\.key$|credential|service.?account'` lists names only. Is `.env` ignored by git?
+### Git history: the key you deleted yesterday
+
+Git keeps every saved version. Do this even if check 3 does not apply. Use a private folder **outside** the app for the reports (for example one made with `mktemp -d`; call it `<private folder>`), and run from the app folder:
+
+```bash
+gitleaks git . --redact --ignore-gitleaks-allow --no-banner --log-level error \
+  --report-format json --report-path <private folder>/history.json     # saved history
+gitleaks dir . --redact --ignore-gitleaks-allow --no-banner --log-level error \
+  --report-format json --report-path <private folder>/files.json       # files on disk
+```
+
+Print only the rule, file, line and saved version, once for each report:
+
+```bash
+python3 -c "import json,sys;[print(x['RuleID'],x['File'],x['StartLine'],x.get('Commit','')[:7]) for x in json.load(open(sys.argv[1]))]" <private folder>/history.json
+```
+
+An exit code of 1 from Gitleaks means it found something. The second command also reads local files such as `.env`, so expect hits there and report them by file name only. Check for a `.gitleaksignore` or `.gitleaks.toml` in the project, which can hide results, and report it. Gitleaks does not check whether a key still works, and it can miss kinds it does not know. For each hit, say whether it is real or a false alarm and how you know, **without printing it**.
+
+Names of every file that was ever saved, including deleted ones:
+
+```bash
+git log --all --name-only --format= | sort -u | grep -i -E '(^|/)\.env|\.pem$|\.key$|credential|secret|service.?account|config'
+```
+
+Only scan other folders or repositories that the owner names, with their yes. It is worth asking: old projects are where forgotten master keys live.
+
+A real secret in history must be treated as exposed: **replace it first** (revoke it at the provider so the old one stops working), then decide about cleaning history. Removing it from the files does not stop it working. Rewriting history is destructive, so never do it without a clear yes and a backup.
+
+### Other places
+
+- **Committed files.** `git ls-files | grep -i -E '(^|/)\.env|\.pem$|\.key$|credential|service.?account'` lists names of files saved now. Is `.env` ignored by git?
 - **AI tool settings.** Config files for coding agents and MCP servers often hold keys. Check whether they are committed.
 - **Logs, screenshots, docs, pasted chat messages.** Ask the owner.
 - **On the test copy,** request `/.env` and `/.git/config`. Either one returning content is a FAIL. For the live app, ask the owner to open those two addresses themselves.
@@ -54,7 +84,7 @@ If the laptop, the test copy and the live app share a key, a leak from the weake
 python3 <skill-folder>/scripts/compare_env.py .env.local .env.production
 ```
 
-It prints setting names only. Where live settings sit in a hosting dashboard, ask the owner to compare them there. Do not ask them to paste values to you.
+It prints setting names only. Exit code 1 means a secret is shared. Exit code 3 means some shared values still need a person to confirm them, so it is not a pass yet. Where live settings sit in a hosting dashboard, ask the owner to compare them there. Do not ask them to paste values to you.
 
 ## E. Spending limits
 

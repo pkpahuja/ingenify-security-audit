@@ -53,7 +53,7 @@ Read the rules for Firestore, Realtime Database and Storage, in the repo **and**
 
 ## C. Other databases, or an ORM with no database rules
 
-If only the application code separates customers, say so plainly. Check 2 then carries all the weight. For this check, find out:
+If only the application code separates customers, say so plainly. This check is **deliberately strict**: it asks for a second lock, so it fails without one, even where the database cannot do per-customer rules (SQLite, for example). Tell the owner that closing it may mean changing how data is stored or separated, or knowingly accepting the risk. Check 2 then carries all the weight. Also find out:
 
 - whether the database itself has any per-customer rule or separation
 - whether the app's database account can do more than the app needs (drop tables, read other databases, create users)
@@ -70,20 +70,9 @@ On the test copy, acting as customer B (through the same kind of connection or t
 
 An admin SQL editor usually skips the rules, so a query that works or fails there tells you nothing.
 
-## F. History: the key you deleted yesterday
+## F. History
 
-Git keeps every saved version. Scan all of it, with values hidden:
-
-```bash
-gitleaks git . --redact -v      # the history
-gitleaks dir . --redact -v      # files on disk, including ones not committed
-```
-
-Always keep `--redact`. The second command also reads local files such as `.env`, so expect hits there and report them by file name only. Gitleaks does not check whether a key still works, and it can miss kinds it does not know. For each hit, say whether it is real or a false alarm and how you know, **without printing it**.
-
-Check other repositories and older projects too. Old projects are where forgotten master keys live.
-
-A real secret in history must be treated as exposed: **replace it first** (revoke it at the provider so the old one stops working), then decide about cleaning history. Removing it from the files does not stop it working. Rewriting history is destructive, so never do it without a clear yes and a backup.
+Use the history results from check 1, section C (run it now if you have not). A database address or master key in any saved version is the most serious kind of hit. A real one that still works fails this check too.
 
 ## Result
 

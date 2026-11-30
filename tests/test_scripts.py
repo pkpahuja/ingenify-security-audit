@@ -99,7 +99,87 @@ class FindSecrets(unittest.TestCase):
         self.assertEqual(code, 2)
 
 
+    def test_every_key_on_a_line_is_counted(self):
+        one, two = fake("sk_" + "live_"), fake("sk_" + "live_", 40, "Z9y8X7w6")
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, "app.js", f'a="{one}"; b="{two}";\n')
+            _, out = run(find_secrets, [folder])
+        self.assertIn("SECRET, must not be here: 2", out)
+
+    def test_unreadable_binary_files_are_listed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, "ok.js", "const a = 1;")
+            write(folder, "data.bin", "abc\x00def")
+            write(folder, "logo.png", "\x00\x00")
+            _, out = run(find_secrets, [folder])
+        self.assertIn("data.bin  (not a text file)", out)
+        self.assertIn("media not read: 1", out)
+
+    def test_utf16_files_are_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "wide.txt")
+            with open(path, "w", encoding="utf-16") as handle:
+                handle.write("key " + fake("sk_" + "live_"))
+            code, _ = run(find_secrets, [folder])
+        self.assertEqual(code, 1)
+
+    def test_show_hides_keys_and_keeps_the_code(self):
+        body = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSj"
+        hidden = [fake("sk_" + "live_"), fake_jwt("service_role"), "hunter2hunter2", "plain-words-only-secret",
+                  "s3cretPassw0rd", body, fake("", 32, "q7W2e9R4")]
+        text = "\n".join([
+            f'const CHECKOUT = {{ server: "{hidden[0]}" }};',
+            f"const t = '{hidden[1]}'",
+            f'db = "postgres://admin:{hidden[2]}@db.example.com/app"',
+            f'SESSION_SECRET = "{hidden[3]}"',
+            f"password: {hidden[4]}",
+            "-----BEGIN " + "PRIVATE KEY-----", hidden[5], "-----END " + "PRIVATE KEY-----",
+            f'x = "{hidden[6]}"',
+            "function handleCustomerRequest(me) { if (me.role !== 'owner') return 403; }",
+        ])
+        with tempfile.TemporaryDirectory() as folder:
+            path = write(folder, "app.js", text)
+            code, out = run(find_secrets, ["--show", path])
+        self.assertEqual(code, 0)
+        for value in hidden:
+            self.assertNotIn(value, out)
+        self.assertIn("function handleCustomerRequest(me) { if (me.role !== 'owner') return 403; }", out)
+        self.assertIn("const CHECKOUT = { server:", out)
+        self.assertEqual(len(out.splitlines()), len(text.splitlines()))
+
+    def test_show_refuses_env_and_key_files(self):
+        value = fake("", 24, "q7W2e9R4")
+        with tempfile.TemporaryDirectory() as folder:
+            for name in (".env", ".env.production", "server.pem"):
+                path = write(folder, name, "SECRET=" + value)
+                code, out = run(find_secrets, ["--show", path])
+                self.assertEqual(code, 2)
+                self.assertNotIn(value, out)
+
+
 class CompareEnv(unittest.TestCase):
+    def compare(self, local, live):
+        with tempfile.TemporaryDirectory() as folder:
+            return run(compare_env, [write(folder, "local", local), write(folder, "live", live)])
+
+    def test_names_it_used_to_miss(self):
+        url = "redis://" + ":" + "samepassword1" + "@cache.example.com:6379"
+        both = f"SMTP_PASS=abc123xyz789\nREDIS_URL={url}\nNEXT_PUBLIC_ADMIN_SECRET=zzzzzzzzzzzz\n"
+        code, out = self.compare(both, both)
+        self.assertEqual(code, 1)
+        self.assertIn("SHARED secrets (give each setup its own): 3", out)
+        self.assertNotIn("samepassword1", out)
+
+    def test_same_password_inside_different_addresses(self):
+        a = "MONGODB_URI=mongodb://" + "app:" + "onepassword99" + "@local.example.com/db\n"
+        b = "MONGODB_URI=mongodb://" + "app:" + "onepassword99" + "@live.example.com/db\n"
+        code, out = self.compare(a, b)
+        self.assertEqual(code, 1)
+        self.assertNotIn("onepassword99", out)
+
+    def test_unclear_shared_value_is_not_a_pass(self):
+        code, _ = self.compare("MAILER=abcdefghijkl\n", "MAILER=abcdefghijkl\n")
+        self.assertEqual(code, 3)
     def test_reports_names_only(self):
         email = fake("re_" + "shared01_", 24)
         with tempfile.TemporaryDirectory() as folder:

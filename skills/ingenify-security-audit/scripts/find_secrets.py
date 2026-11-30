@@ -6,8 +6,15 @@ Use it on what the browser receives (your build folder), or on any folder.
     python3 find_secrets.py .next/static
     python3 find_secrets.py dist build
 
-It prints the file, the line number and what kind of thing it found.
+To read a flagged file without seeing the keys in it:
+
+    python3 find_secrets.py --show static/app.js
+
+A scan prints the file, the line number and what kind of thing it found.
 It never prints the value, not even part of it. It makes no network calls.
+--show prints the file with every key shape it recognises, and other long
+code-like text, replaced by [HIDDEN]. It can miss an unusual or plain-looking
+password. It will not show .env files or key files.
 Standard library only.
 
 Exit code: 0 = nothing secret found, 1 = found something secret, 2 = could not run.
@@ -48,6 +55,16 @@ CHECK_PATTERNS = [
 
 JWT_PATTERN = re.compile(r"\beyJ[0-9A-Za-z_\-]{8,}\.eyJ[0-9A-Za-z_\-]{8,}\.[0-9A-Za-z_\-]{8,}")
 
+# Used only by --show, which hides more than a scan reports. Hiding too much is the safe mistake.
+NAMED_VALUE = re.compile(
+    r"""(?i)(?:key|secret|token|pass(?:word|wd)?|pwd|credential|salt|dsn|auth)[\w\-]*["']?\s*[:=]\s*(["'`])((?:(?!\1).){6,})\1""")
+BARE_VALUE = re.compile(r"""(?i)^\s*(?:export\s+)?[\w.\-]*(?:key|secret|token|pass(?:word|wd)?|pwd|credential|salt|dsn)[\w.\-]*\s*[:=]\s*([^\s"'`(){}\[\],;]{6,})\s*$""")
+URL_LOGIN = re.compile(r"://([^\s/@'\"]*:[^\s/@'\"]+)@")
+LONG_CODE = re.compile(r"(?<![A-Za-z0-9_+\-])(?=[A-Za-z0-9_+\-]*[0-9])(?=[A-Za-z0-9_+\-]*[A-Za-z])[A-Za-z0-9_+\-]{20,}={0,2}")
+KEY_FILE_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".keystore", ".jks")
+MEDIA_ENDINGS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico", ".woff", ".woff2", ".ttf", ".otf",
+                 ".eot", ".mp3", ".mp4", ".mov", ".webm", ".pdf")
+
 SKIP_FOLDERS = {".git", "node_modules", ".venv", "venv", "__pycache__"}
 MAX_BYTES = 20 * 1024 * 1024  # very large files are reported as skipped, never silently
 
@@ -67,18 +84,81 @@ def jwt_kind(token):
     return ("check", "Login-style token (JWT), work out what it is")
 
 
+def find_spans(line):
+    """Return [(start, end, level, kind)] for one line, one entry per key found."""
+    found = []
+    for level, patterns in (("secret", SECRET_PATTERNS), ("check", CHECK_PATTERNS)):
+        for kind, pattern in patterns:
+            for match in re.finditer(pattern, line):
+                found.append((match.start(), match.end(), level, kind))
+    for match in JWT_PATTERN.finditer(line):
+        level, kind = jwt_kind(match.group(0))
+        found.append((match.start(), match.end(), level, kind))
+    # If two patterns hit the same text, count it once.
+    kept = []
+    for span in sorted(found, key=lambda s: (s[0], -(s[1] - s[0]), s[2] != "secret")):
+        if not kept or span[0] >= kept[-1][1]:
+            kept.append(span)
+    return kept
+
+
 def scan_line(line):
     """Return a list of (level, kind) for one line. Values are never returned."""
-    found = []
-    for kind, pattern in SECRET_PATTERNS:
-        if re.search(pattern, line):
-            found.append(("secret", kind))
-    for kind, pattern in CHECK_PATTERNS:
-        if re.search(pattern, line):
-            found.append(("check", kind))
-    for match in JWT_PATTERN.finditer(line):
-        found.append(jwt_kind(match.group(0)))
-    return sorted(set(found))
+    return [(level, kind) for _, _, level, kind in find_spans(line)]
+
+
+def mask_line(line):
+    """Return the line with anything that looks like a key replaced."""
+    hide = [(start, end, kind) for start, end, _, kind in find_spans(line)]
+    hide += [(m.start(2), m.end(2), "value") for m in NAMED_VALUE.finditer(line)]
+    hide += [(m.start(1), m.end(1), "value") for m in BARE_VALUE.finditer(line)]
+    hide += [(m.start(1), m.end(1), "login in address") for m in URL_LOGIN.finditer(line)]
+    hide += [(m.start(), m.end(), "long code") for m in LONG_CODE.finditer(line)]
+    merged = []
+    for start, end, kind in sorted(hide):
+        if merged and start < merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end, kind])
+    for start, end, kind in reversed(merged):
+        line = line[:start] + "[HIDDEN: " + kind + "]" + line[end:]
+    return line
+
+
+def decode(data):
+    """Turn file bytes into text, or None if it is not a text file."""
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16", "replace")
+    if b"\x00" in data[:4096]:
+        return None
+    return data.decode("utf-8", "replace")
+
+
+def show(path):
+    """Print one file with keys hidden."""
+    name = os.path.basename(path)
+    if is_env_file(name) or name.lower().endswith(KEY_FILE_ENDINGS):
+        print("Not shown: this kind of file exists to hold secrets. Use compare_env.py for settings names.")
+        return 2
+    if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > MAX_BYTES:
+        print("Not shown: not an ordinary file, or bigger than 20 MB.")
+        return 2
+    with open(path, "rb") as handle:
+        text = decode(handle.read())
+    if text is None:
+        print("Not shown: this is not a text file.")
+        return 2
+    inside_private_key = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if re.search(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----", line):
+            inside_private_key = "-----END" not in line
+            print(f"{number}: [HIDDEN: private key]")
+        elif inside_private_key:
+            inside_private_key = "-----END" not in line
+            print(f"{number}: [HIDDEN: private key]")
+        else:
+            print(f"{number}: {mask_line(line)}")
+    return 0
 
 
 def is_env_file(name):
@@ -100,12 +180,17 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return 0 if argv else 2
+    if argv[0] == "--show":
+        if len(argv) != 2 or not os.path.exists(argv[1]):
+            print("Could not run. Give --show one file that exists.")
+            return 2
+        return show(argv[1])
     missing = [p for p in argv if not os.path.exists(p)]
     if missing:
         print("Could not run. These paths do not exist: " + ", ".join(missing))
         return 2
 
-    secrets, checks, scanned, skipped = [], [], 0, []
+    secrets, checks, scanned, skipped, media = [], [], 0, [], 0
     for path in walk(argv):
         if os.path.islink(path):
             skipped.append((path, "link, not followed"))
@@ -123,14 +208,21 @@ def main(argv):
         except OSError:
             skipped.append((path, "could not be read"))
             continue
-        if b"\x00" in data[:4096]:
-            continue  # images, fonts and other binary files
+        text = decode(data)
+        if text is None:
+            if path.lower().endswith(MEDIA_ENDINGS):
+                media += 1
+            else:
+                skipped.append((path, "not a text file"))
+            continue
         scanned += 1
-        for number, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+        for number, line in enumerate(text.splitlines(), 1):
             for level, kind in scan_line(line):
                 (secrets if level == "secret" else checks).append((path, number, kind))
 
     print(f"Files read: {scanned}")
+    if media:
+        print(f"Images, fonts and other media not read: {media}")
     print(f"\nSECRET, must not be here: {len(secrets)}")
     for path, number, kind in secrets:
         print(f"  {path}:{number}  {kind}")

@@ -63,7 +63,8 @@ to check my app. Start by looking and change nothing.
 - **Attack tests run on a test copy with made-up data.** Never your live app.
 - **These are instructions, not a lock.** An AI can make mistakes. Read each command before you approve it, and do not give your agent live passwords or keys.
 - **Privacy:** whatever your AI reads is sent to the company that runs it. Keep real customer data out of the session.
-- The two scripts print setting names and file locations, never key values, and make no network calls.
+- The skill tells your AI to **scan for keys before it reads your code**, and to open flagged files through a view that hides them. Scanners know common key shapes, so an unusual one can still get through.
+- The scan and compare results show setting names and file locations, never key values. The `--show` view hides every key shape it knows, but it can miss an unusual or plain-looking password. Neither script makes network calls.
 
 ## What it cannot do
 
@@ -76,6 +77,9 @@ Both use only Python's standard library.
 ```bash
 # Look for secret keys in what your browser receives. Never prints a key.
 python3 skills/ingenify-security-audit/scripts/find_secrets.py <your app>/dist
+
+# Read a flagged file with the keys hidden.
+python3 skills/ingenify-security-audit/scripts/find_secrets.py --show <your app>/<file>
 
 # Find keys shared between two setups. Prints names only.
 python3 skills/ingenify-security-audit/scripts/compare_env.py .env.local .env.production

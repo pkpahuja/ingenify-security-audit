@@ -1,6 +1,6 @@
 # Extra tests
 
-These go beyond the seven. Run the ones that fit the app. Same rules: the owner's app, test copy, made-up data. They do not change the score. Report each as PASS, FAIL or COULD NOT CHECK with evidence, and put real problems in the fix list.
+These go beyond the seven. Run the ones that fit the app. Same rules: the owner's app, test copy, made-up data. They do not change the score. Report each as PASS, FAIL, COULD NOT CHECK or NOT APPLICABLE with evidence, and put real problems in the fix list.
 
 ## Sneaky text in your own fields (cross-site scripting)
 
