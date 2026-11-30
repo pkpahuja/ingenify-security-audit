@@ -39,7 +39,8 @@ The same goes for scanners: check they reached the app and the page they were me
 
 1. Ask the ownership question (rule 1) and give the privacy note (rule 5).
 2. Ask whether there is a test copy. If not, you can still do all the reading now. Offer to help make one before any attack test.
-3. Ask which mode they want:
+3. Warn them about usage: checking a real app can use a lot of their AI plan, far more than a small demo. Offer to do a few checks at a time, and give the results so far after each part.
+4. Ask which mode they want:
    - **Look only:** read the code and settings, run safe local scans. No changes, no attack traffic, and no building or running the app's code. Where a check needs a live test, a clear hole found by reading is still a FAIL (rule 7). Otherwise it is COULD NOT CHECK.
    - **Full check:** everything, with attack tests on the test copy.
 
@@ -87,13 +88,13 @@ If you find something urgent, such as a live secret key in public or customer da
 
 ## Step 4: extra tests
 
-Run the ones that apply from [references/extra-tests.md](references/extra-tests.md). They do not change the score, but anything they find goes in the report and the fix list at its real seriousness.
+Run the ones that apply from [references/extra-tests.md](references/extra-tests.md). They are not an eighth check. Where a check's own instructions use one, its finding counts for that check. Anything they find goes in the report and the fix list at its real seriousness.
 
 ## Step 5: report
 
-Use [references/report.md](references/report.md). It gives the results table, the score, the fix list and what was not tested.
+Use [references/report.md](references/report.md). It gives the results table, the score, what held in the tests, the fix list and what was not tested.
 
-**The score** is the number of PASS results out of the number of checks that apply (usually 7, or 6 if the app has no AI). COULD NOT CHECK is not a pass. Keep the first score. After fixes, give the new score next to it, and never overwrite the first one.
+**The score** is three numbers shown together: passed, failed and not fully checked, out of the checks that apply (usually 7, or 6 if the app has no AI). Never show the number passed on its own. COULD NOT CHECK is not a pass, and it is not a fail. Keep the first result. After fixes, give the new one next to it, and never overwrite the first.
 
 ## Step 6: fix, one at a time
 

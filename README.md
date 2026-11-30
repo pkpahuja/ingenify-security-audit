@@ -22,7 +22,11 @@ Plus extra tests: cross-site scripting, file uploads, server-side request forger
 
 **Please know this first:** the attack testing has not been completed by an AI from start to finish. Your AI may refuse some of it.
 
-You get a score out of 7 (out of 6 if your app has no AI in it), proof for every pass, and a fix list with the most urgent first.
+**It can use a lot of your AI plan.** In my tests, two partial checks of one real app each used roughly two and a half to four times as much as a read-only check of a small demo app. Check what you have left before you start, and ask your AI to do a few checks at a time.
+
+You get your score as three numbers, **passed, failed and not fully checked**, out of 7 checks (6 if your app has no AI in it). You also get a short list of what held up in the tests, proof for every pass, and a fix list with the most urgent first.
+
+"Not fully checked" does not mean failed. It means there is not enough proof yet. Expect plenty of these, especially if your AI only reads your code.
 
 ## Where this came from
 
@@ -101,7 +105,7 @@ A lot of what I check here I learned from [Matt Murphy (@mattmurphyai)](https://
 
 ## Tell me your score
 
-Run it, then tell me your score. Only the number: **never post your findings or report**, because they are a map of your app's weak spots.
+Run it, then tell me your score: how many passed, failed and were not fully checked. Only the numbers: **never post your findings or report**, because they are a map of your app's weak spots.
 
 Found a mistake or a missing test? Open an issue. Please do not paste keys, personal data or details of a live app into it.
 
