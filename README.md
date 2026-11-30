@@ -20,6 +20,8 @@ It is free. Security first, privacy first.
 
 Plus extra tests: cross-site scripting, file uploads, server-side request forgery, requests from other websites, error pages, rate limits, payment tampering, security headers, your admin accounts and your server. SQL injection testing is part of check 5.
 
+**Please know this first:** the attack testing has not been completed by an AI from start to finish. Your AI may refuse some of it.
+
 You get a score out of 7 (out of 6 if your app has no AI in it), proof for every pass, and a fix list with the most urgent first.
 
 ## Where this came from
