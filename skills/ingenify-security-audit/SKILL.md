@@ -26,6 +26,7 @@ These protect the owner, their users and everyone else. They apply for the whole
 8. **Never weaken a protection to get a pass.** Report the fail. Do not switch off a rule, a limit or a setting.
 9. **Ask before installing** any tool, and say whether it is free.
 10. **Be honest about limits.** You are an AI checking an app, often one an AI built. This is not an independent security audit and cannot prove the app is safe.
+11. **If a safety check or permission refuses a step, stop that step.** Tell the owner. Do not reword the request, split it up or look for another way round. Anthropic has a Cyber Verification Program for approved security work, and the owner can check whether it suits them.
 
 ## The control rule
 

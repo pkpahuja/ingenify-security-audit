@@ -29,4 +29,4 @@ When something goes wrong, can you find out what happened? And check logs do **n
 
 - **PASS:** an alert from outside the server has been tested and the owner confirms it reached them, and failures of the things that matter (including stopped backups and jobs) would also reach them.
 - **FAIL:** nobody would be told if the server died, or the only warnings come from the thing being watched, or important failures are silent.
-- **COULD NOT CHECK:** alerts exist but no test alert has been confirmed received.
+- **COULD NOT CHECK:** alerts exist but no test alert has been confirmed received. Also use this when you only read the code and see no outside monitor: an outside monitor usually is not in the code, so a missing line does not prove none exists. Use FAIL when the owner confirms there is none, or that the only warnings come from the system being watched.

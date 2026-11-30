@@ -37,6 +37,10 @@ Send very long text, strange characters, wrong types, huge numbers, negative pri
 
 Repeat wrong passwords, code entry, password reset, signup, contact forms and anything that sends a message or costs money. Something should slow or block it. Can a caller dodge the limit by changing a header such as the one that reports their IP address?
 
+## Signed inbound requests (webhooks, inbound email)
+
+Send an unsigned request and one with a wrong signature: both must be refused. Resend an exact copy of a valid request: it must be refused as a replay. Then resend it with the signature's letter case changed. A replay guard that stores the signature as typed can be bypassed this way, because the signature check accepts either case. Use the test copy's own test signing value and never print it.
+
 ## Money and business rules
 
 Change the price, plan, quantity, currency or discount in the request. Use a one-time coupon twice at the same moment. Replay a payment success message. The server must work out prices itself and verify payment webhooks by signature, and handle the same event arriving twice.

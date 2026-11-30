@@ -57,8 +57,10 @@ Check these while you are here, and report problems under this check:
 - Session cookies are `HttpOnly`, `Secure` and have a sensible `SameSite` setting.
 - Password reset and invite links expire and work once.
 - Login, signup, reset and code-entry have a limit on repeated tries.
+- **That limit cannot be used against someone else.** After several wrong passwords for one email, can a stranger lock that person out of signing in? Limits that count the account and the source together are safer than counting the account alone. Test with a made-up account, and clear the lock afterwards.
 - Passwords are handled by a trusted library or login service, not by home-made code.
 - Admin accounts can use a second step at login.
+- **Sensitive account changes need a recent check.** Switching off the second step, changing the email or deleting the account should ask for a fresh password or passkey check, not only a session that is already signed in. To test an old session, you may age one in the throwaway database. List that change in the report.
 
 ## Result
 

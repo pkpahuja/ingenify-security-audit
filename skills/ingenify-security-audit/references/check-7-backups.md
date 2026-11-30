@@ -25,12 +25,25 @@ For each kind of data (database, uploaded files, login accounts, settings needed
 2. **Before starting any app against it,** switch off outgoing email, texts, messages, webhooks, payments and scheduled jobs, or cut it off from the network. A restored copy can otherwise email or charge real customers.
 3. Keep it where only the owner can reach it. Do not copy it anywhere else without a yes.
 4. Do not read customer rows. Compare **counts** per table, check that tables, rules and indexes came back (including row-level security policies), and confirm the newest record time looks right. Let the owner open a few records themselves.
+   - **Compare database-level permissions too,** not only tables: who can create objects, and role settings. A plain dump and restore without the create-database option does not carry database-level permissions, so a restored copy may be unable to run later changes until they are applied again.
+   - A restore into the same server cannot show whether the roles come back. Say so.
 5. Check uploaded files restore and open.
 6. Time the whole thing, from starting to working.
 7. Write the steps down so someone could repeat them under stress.
 8. Delete the restored copy when done, after the owner says yes.
 
-## D. Keep it true
+## D. Read how the copies are kept
+
+Read the project's own backup, sync and restore scripts. A restore test can pass while the way copies are kept is still weak.
+
+- Does the off-site copy **mirror deletions** (for example `sync --delete`)? If local copies disappear, the matching off-site copies may go too.
+- Does the script delete old copies even when making the new one **failed**?
+- Does it depend on the folder it is started from, or use relative paths?
+- Does it copy a live database file in a way that can be inconsistent?
+- Are uploaded files and the settings needed to rebuild included?
+- Can the server's own credentials delete the off-site copies? Is versioning or a delete lock on?
+
+## E. Keep it true
 
 Do backups alert you when they fail or stop (check 6)? When is the next practice restore?
 
@@ -40,3 +53,5 @@ Do backups alert you when they fail or stop (check 6)? When is the next practice
 - **FAIL:** no backups, copies only on the same server, or **nobody has ever restored one**.
 - **COULD NOT CHECK:** the owner says a restore happened but there is nothing to show it, or you have no access.
 - **NOT APPLICABLE:** the app stores nothing that would matter if lost.
+
+A restore of made-up test data into a throwaway database says nothing about the live backups. Say so in the report.

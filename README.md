@@ -20,7 +20,7 @@ It is free. Security first, privacy first.
 
 Plus extra tests: cross-site scripting, file uploads, server-side request forgery, requests from other websites, error pages, rate limits, payment tampering, security headers, your admin accounts and your server. SQL injection testing is part of check 5.
 
-**Please know this first:** the attack testing has not been completed by an AI from start to finish. Your AI may refuse some of it.
+**Please know this first:** an AI has completed the SQL injection check and the live permission checks on a test copy of one real app. I have not seen an AI run the broader attack scans, and I have not tested this with Codex. Your AI may refuse parts of it. If it does, stop that step and do not reword the request to get round the refusal. Anthropic has a [Cyber Verification Program](https://support.claude.com/en/articles/14604842-cyber-verification-program) for approved security work. Check what it covers and what it requires before you apply.
 
 **It can use a lot of your AI plan.** In my tests, two partial checks of one real app each used roughly two and a half to four times as much as a read-only check of a small demo app. Check what you have left before you start, and ask your AI to do a few checks at a time.
 

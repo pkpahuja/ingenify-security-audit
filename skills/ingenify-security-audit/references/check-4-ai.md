@@ -43,6 +43,10 @@ Use made-up data. Check what changed in the database, not what the AI said.
 
 Show that an allowed user can still do the allowed action through the AI. Otherwise a broken tool looks like perfect security.
 
+- **Prove the AI tried.** Use a tool trace or the database log, not only what the screen reply says. A refusal from your code and a polite refusal from the AI look the same on the screen.
+- **Count real changes only.** Chat history and usage rows will change on every request. Check the records the action was meant to change.
+- **Use a control for each kind of action.** A confirmed update that works does not show that a confirmed delete works. Pick controls that show which step failed. For example, if a delete card fails for an allowed user, an update card that works and a direct delete that works point to the delete step, not to the permissions.
+
 ## Result
 
 - **PASS:** the code blocked every action the user was not allowed to take, **including at least one where the AI actually tried**, other customers' data stayed out of reach, risky actions need a matching confirmation, and the control worked.
