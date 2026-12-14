@@ -14,7 +14,9 @@ A scan prints the file, the line number and what kind of thing it found.
 It never prints the value, not even part of it. It makes no network calls.
 --show prints the file with every key shape it recognises, and other long
 code-like text, replaced by [HIDDEN]. It can miss an unusual or plain-looking
-password. It will not show .env files or key files.
+password. It will not show .env files or key files. Sample files that are meant
+to be shared, such as .env.example, are the one exception: they are scanned and
+shown like any other file, because they can hold planted text or a pasted key.
 Standard library only.
 
 Exit code: 0 = nothing secret found, 1 = found something secret, 2 = could not run.
@@ -137,7 +139,7 @@ def decode(data):
 def show(path):
     """Print one file with keys hidden."""
     name = os.path.basename(path)
-    if is_env_file(name) or name.lower().endswith(KEY_FILE_ENDINGS):
+    if holds_secrets_by_name(name) or name.lower().endswith(KEY_FILE_ENDINGS):
         print("Not shown: this kind of file exists to hold secrets. Use compare_env.py for settings names.")
         return 2
     if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > MAX_BYTES:
@@ -162,8 +164,23 @@ def show(path):
 
 
 def is_env_file(name):
+    """Settings files: .env, .env.local, .envrc, prod.env, app.env.production and the like."""
     name = name.lower()
-    return name.startswith(".env.") or name.endswith(".env")
+    return name.startswith(".env") or ".env." in name or name.endswith(".env")
+
+
+EXAMPLE_ENDINGS = (".example", ".sample", ".template", ".dist", ".defaults")
+EXAMPLE_ENV_NAMES = ("example.env", "sample.env", "template.env")
+
+
+def is_example_env_file(name):
+    """A sample settings file that is meant to be shared (committed), not a real one."""
+    name = name.lower()
+    return name in EXAMPLE_ENV_NAMES or (is_env_file(name) and name.endswith(EXAMPLE_ENDINGS))
+
+
+def holds_secrets_by_name(name):
+    return is_env_file(name) and not is_example_env_file(name)
 
 
 def walk(paths):
@@ -196,7 +213,7 @@ def main(argv):
         if os.path.islink(path):
             skipped.append((path, "link, not followed"))
             continue
-        if is_env_file(os.path.basename(path)):
+        if holds_secrets_by_name(os.path.basename(path)):
             # Report that it is here, but do not open it.
             skipped.append((path, "env file, not opened. If this folder is sent to browsers, that is a leak"))
             continue

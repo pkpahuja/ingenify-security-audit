@@ -1,6 +1,6 @@
 # The report
 
-Write it in plain words. Never include a key, password, token, customer's personal data or a private address. Ask before saving it to a file, and keep it out of git: it is a list of the app's weak spots.
+Write it in plain words. Never include a key, password, token, customer's personal data or a private address. Ask before saving it to a file, and keep it out of git: it is a list of the app's weak spots. Before you hand it over, check it for leaks by searching for key prefixes such as `sk_`, `pk_` and `whsec_`, or by running `find_secrets.py` on the report file. Never search for words you saw in a password or key, because the search command would carry them out.
 
 ## Template
 

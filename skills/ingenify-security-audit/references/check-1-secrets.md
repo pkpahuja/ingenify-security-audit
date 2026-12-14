@@ -42,7 +42,7 @@ Say which kind each key is and why. Do not wave one through because the name sou
 
 ### Git history: the key you deleted yesterday
 
-Git keeps every saved version. Do this even if check 3 does not apply. Use a private folder **outside** the app for the reports (for example one made with `mktemp -d`; call it `<private folder>`), and run from the app folder:
+Git keeps every saved version. Do this even if check 3 does not apply. Make one private folder **outside** the app for the reports with `mktemp -d` (call it `<private folder>`). Run that as its own step and note the path, because each later step starts fresh. Then run each command below as its own step, never chained together, from the app folder. Do not delete the folder or its two report files yourself (rule 2): tell the owner where it is, so they can delete it.
 
 Keep `-I -B` on any inline Python run from the app's folder. Without `-I`, a file planted in the app (for example `json.py`) would run.
 
@@ -59,7 +59,7 @@ Print only the rule, file, line and saved version, once for each report:
 python3 -I -B -c "import json,sys;[print(x['RuleID'],x['File'],x['StartLine'],x.get('Commit','')[:7]) for x in json.load(open(sys.argv[1]))]" <private folder>/history.json
 ```
 
-An exit code of 1 from Gitleaks means it found something. The second command also reads local files such as `.env`, so expect hits there and report them by file name only. Check for a `.gitleaksignore` or `.gitleaks.toml` in the project, which can hide results, and report it. Gitleaks does not check whether a key still works, and it can miss kinds it does not know. For each hit, say whether it is real or a false alarm and how you know, **without printing it**.
+An exit code of 1 from Gitleaks means it found something. The second command also reads local files such as `.env`, so expect hits there and report them by file name only. Check for a `.gitleaksignore` or `.gitleaks.toml` in the project, which can hide results, and report it. Gitleaks does not check whether a key still works, and it can miss kinds it does not know. For each hit in a file the hidden view can show, open that line with `--show` and say whether it is real or a false alarm and how you know, **without printing it**. A hit you cannot settle (for example one in a `.env` file you must not open) goes under the questions for the owner, not in the fix list.
 
 Names of every file that was ever saved, including deleted ones:
 

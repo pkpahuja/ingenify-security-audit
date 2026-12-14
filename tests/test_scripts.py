@@ -157,6 +157,39 @@ class FindSecrets(unittest.TestCase):
                 self.assertNotIn(value, out)
 
 
+    def test_sample_env_files_are_shown_with_keys_hidden(self):
+        value = fake("sk_" + "live_")
+        with tempfile.TemporaryDirectory() as folder:
+            for name in (".env.example", ".env.sample", "example.env", ".env.production.example"):
+                path = write(folder, name, "# note for readers\nSTRIPE=" + value + "\nPORT=3000\n")
+                code, out = run(find_secrets, ["--show", path])
+                self.assertEqual(code, 0)
+                self.assertIn("note for readers", out)
+                self.assertIn("PORT=3000", out)
+                self.assertNotIn(value, out)
+
+    def test_sample_env_files_are_scanned_and_a_pasted_key_is_found(self):
+        value = fake("sk_" + "live_")
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, ".env.example", "STRIPE=" + value + "\n")
+            write(folder, ".env.local", "STRIPE=" + value + "\n")
+            code, out = run(find_secrets, [folder])
+        self.assertEqual(code, 1)
+        self.assertNotIn(value, out)
+        self.assertIn(".env.example:1", out)
+        self.assertNotIn(".env.local:1", out)
+        self.assertIn("env file, not opened", out)
+
+    def test_real_env_files_with_an_example_looking_name_stay_closed(self):
+        value = fake("", 24, "q7W2e9R4")
+        with tempfile.TemporaryDirectory() as folder:
+            for name in (".env.example.local", ".env.local", "example.env.production", ".env.exampled"):
+                path = write(folder, name, "SECRET=" + value)
+                code, out = run(find_secrets, ["--show", path])
+                self.assertEqual(code, 2, name)
+                self.assertNotIn(value, out)
+
+
 class CompareEnv(unittest.TestCase):
     def compare(self, local, live):
         with tempfile.TemporaryDirectory() as folder:

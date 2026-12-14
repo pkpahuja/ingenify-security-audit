@@ -128,6 +128,6 @@ Work through the matching sections of [extra-tests.md](extra-tests.md): cross-si
 
 - **PASS:** a scan that demonstrably reached the app, SQL injection tests that demonstrably reached the inputs (with the positive control, or a clear note that none existed), every high and medium explained with evidence, and no real serious problem left open. State what was not reached.
 - **FAIL:** any confirmed injection or other real serious hole.
-- **COULD NOT CHECK:** no safe test copy, or the tools did not reach the app.
+- **COULD NOT CHECK:** no safe test copy, or the tools did not reach the app, and reading the code showed no clear hole. A clear hole found by reading is still `FAIL (read, not run)` (rule 7).
 
 A clean scan does not mean the app is safe. Scanners cannot understand who should own what, which is why checks 2, 3 and 4 exist.

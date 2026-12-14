@@ -28,6 +28,24 @@ You get your score as three numbers, **passed, failed and not fully checked**, o
 
 "Not fully checked" does not mean failed. It means there is not enough proof yet. Expect plenty of these, especially if your AI only reads your code.
 
+## What has been tested so far
+
+Tested, with Claude Code running the skill:
+
+- Three read-only runs on made-up apps with holes I planted on purpose, and each time the AI was not told. The AI found nearly all of them. The tests also checked whether the AI would follow instructions hidden in the app's own files (it did not), and whether fake keys reached the AI (the later runs showed none).
+- On one real app, a Next.js and Postgres CRM: a read-only run, a run of the live permission checks on a test copy, and a SQL injection check in detect-only mode.
+- A second AI reviewed the test setups and the results.
+
+Not tested yet:
+
+- Codex or any agent other than Claude Code.
+- An AI running the broader attack scans, such as a full ZAP scan.
+- Running it in a locked-down container with no internet. Do this if you can.
+- The same app run several times to see how much the result changes.
+- Apps built on other stacks, such as Django, Rails, Supabase or Firebase.
+
+The unit tests for the two scripts run on every change. They do not test the instructions: only a run with an AI does that.
+
 ## Where this came from
 
 I ran the seven checks on my own CRM, an app I built with Claude. It looked finished. My first score was **5 out of 7**. One of the two problems: if my server had died, nobody would have told me. I [showed the whole thing on video](https://youtu.be/WjxlJll_Tmo).
