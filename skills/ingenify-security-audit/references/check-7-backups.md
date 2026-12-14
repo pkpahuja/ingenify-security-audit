@@ -50,8 +50,8 @@ Do backups alert you when they fail or stop (check 6)? When is the next practice
 ## Result
 
 - **PASS:** a copy kept away from the server has been restored into a separate place, the data and files were confirmed, and the time is known. Say the date of that restore. An older restore of a different setup does not count.
-- **FAIL:** no backups, copies only on the same server (shown in the code or confirmed by the owner), or the owner confirms **nobody has ever restored one**.
-- **COULD NOT CHECK:** the owner says a restore happened but there is nothing to show it, you have no access, or you only read the code and cannot see host snapshots or copies kept somewhere else. Say what you could not see.
+- **FAIL:** no backups, or the owner confirms **nobody has ever restored one**. Also FAIL (read, not run) when the backup code keeps every copy on the same server: say that host snapshots could exist and ask the owner.
+- **COULD NOT CHECK:** the owner says a restore happened but there is nothing to show it, you have no access, or the code does not show where copies go and you cannot see host snapshots or copies kept somewhere else. Say what you could not see.
 - **NOT APPLICABLE:** the app stores nothing that would matter if lost.
 
 A restore of made-up test data into a throwaway database says nothing about the live backups. Say so in the report.
